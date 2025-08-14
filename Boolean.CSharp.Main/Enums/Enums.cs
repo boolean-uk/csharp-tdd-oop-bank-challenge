@@ -20,4 +20,9 @@ namespace Boolean.CSharp.Main.Enums
         Portsmouth,
         York
     }
+
+    public enum TransactionType
+    {
+        Debit, Credit, OverDraft
+    }
 }

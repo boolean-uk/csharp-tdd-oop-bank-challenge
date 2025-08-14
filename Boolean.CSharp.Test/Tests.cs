@@ -14,33 +14,22 @@ namespace Boolean.CSharp.Test
         [Test]
         public void CreateCurrentAccount()
         {
-            CurrentAccount account = new (new BasicTransactionHandler());
+            CurrentAccount account = new (new BasicTransactionHandler(), Branch.York);
             Assert.That(account.Type, Is.EqualTo(AccountType.Current));
         }
 
         [Test]
         public void CreateSavingAccount()
         {
-            SavingAccount account = new(new BasicTransactionHandler());
+            SavingAccount account = new(new BasicTransactionHandler(), Branch.York);
             Assert.That(account.Type, Is.EqualTo(AccountType.Saving));
         }
 
-        [Test]
-        public void TestGenerateBankStatement()
-        {
-            CurrentAccount account = new(new BasicTransactionHandler());
-
-            account.Deposit(2000m);
-            account.WithDraw(1000m);
-            account.WithDraw(500m);
-
-            Assert.That(account.Type, Is.EqualTo(AccountType.Saving));
-        }
 
         [Test]
         public void TestGetAccountBalance()
         {
-            CurrentAccount account = new(new BasicTransactionHandler());
+            CurrentAccount account = new(new BasicTransactionHandler(), Branch.York);
 
             account.Deposit(2000m);
             account.WithDraw(1000m);
@@ -52,24 +41,47 @@ namespace Boolean.CSharp.Test
         [Test]
         public void TestCreateOverdrawRequest()
         {
-            CurrentAccount account = new(new BasicTransactionHandler());
+            CurrentAccount account = new(new BasicTransactionHandler(), Branch.York);
             account.OverDraft(500m);
 
-            OverdraftRequest request = account.GetOverdraftRequests().First();
+            Transaction request = account.GetOverdraftRequests().First();
 
-            Assert.That(request is OverdraftRequest, Is.True);
+            Assert.That(request.Type, Is.EqualTo(TransactionType.OverDraft));
             Assert.That(request.Approved, Is.False);
         }
 
+        [Test]
         public void ApproveOverDraft()
         {
-            CurrentAccount account = new(new BasicTransactionHandler());
+            CurrentAccount account = new(new BasicTransactionHandler(), Branch.York);
             account.OverDraft(500m);
 
-            OverdraftRequest request = account.GetOverdraftRequests().First();
+            Transaction request = account.GetOverdraftRequests().First();
             request.Approve();
 
             Assert.That(request.Approved, Is.True);
+        }
+
+        [Test]
+        public void CantOverWithdraw()
+        {
+            CurrentAccount account = new(new BasicTransactionHandler(), Branch.York);
+            account.WithDraw(500m);
+
+            decimal balance = account.GetBalance();
+
+            Assert.That(balance, Is.EqualTo(0));
+        }
+
+        public void CanOverdraft()
+        {
+            CurrentAccount account = new(new BasicTransactionHandler(), Branch.York);
+            Guid id = account.OverDraft(1000);
+            account.approveOverDraft(id);
+
+            decimal balance = account.GetBalance();
+
+            Assert.That(balance, Is.EqualTo(0));
         }
     }
 }

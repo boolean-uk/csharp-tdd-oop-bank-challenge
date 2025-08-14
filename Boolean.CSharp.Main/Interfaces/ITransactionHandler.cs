@@ -1,4 +1,5 @@
-﻿using System;
+﻿using Boolean.CSharp.Main.Concrete.Transactional;
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Text;
@@ -8,15 +9,15 @@ namespace Boolean.CSharp.Main.Interfaces
 {
     public interface ITransactionHandler
     {
-        void Deposit(decimal amount);
+        void Deposit(decimal amount, List<Transaction> t);
 
-        void WithDraw(decimal amount);
+        void WithDraw(decimal amount, List<Transaction> t);
 
-        void RequestOverdraw(decimal amount);
+        Guid RequestOverdraft(decimal amount, List<Transaction> t);
 
-        void ApproveOverdraw(decimal amount);
+        void ApproveOverdraft(List<Transaction> t, Guid id);
 
-        void CalculateBalance();
+        decimal CalculateBalance(List<Transaction> t);
 
     }
 }
